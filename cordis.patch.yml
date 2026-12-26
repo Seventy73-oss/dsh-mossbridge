@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-mossbridge
+      name: dsh-mossbridge
+      config: {}
