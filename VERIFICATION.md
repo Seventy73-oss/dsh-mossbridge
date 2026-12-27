@@ -1,4 +1,4 @@
-# MOSSBRIDGE 0.0.1 兼容性报告（未发布）
+# MOSSBRIDGE 0.0.1 兼容性报告
 
 检查环境：2026-12-27，Windows，DSH Desktop 0.3.0-rc.5，Node.js 22.23.2，Electron 44.11.5。未使用任何实际 API Key。
 

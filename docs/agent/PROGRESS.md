@@ -33,3 +33,4 @@
 - 真实模型实测（deepseek-flash 0.4x，仅启用模型）：6 次真实 200/stop 请求；冷目录 656/682ms，过期 connection 1.4ms；短答与 81–103 字回答的流式首增量 1.13–1.90s、总耗时 1.57–2.59s；1792 token 前缀缓存命中（首轮 0→1792）。热连接未显示更快，主要耗时在服务端返回/上游；没有启用/测试其它模型。记录在 VERIFICATION，源码包已更新。
 - API 调用收敛：按用户纠正不做自建连接池；后台目录刷新只请求 `/v1/models` + `/api/pricing`，保留上次额度，显式刷新仍取额度/状态。更新测试断言，65 项通过，DSH 重载 applied，安装包/源码包已更新，GitHub 已推送。
 - 长连接池：两轮真实 A/B 验证后，用户批准接入“直连长池、代理回退”。`src/transport.js` 接入宿主 undici Agent，FormData/复杂 body/代理/错误路由回退；真实空闲 6.2s 验证模型 0 新建连接、FormData multipart 正确。67 项测试通过，DSH 重载 applied，安装包/源码包已更新，GitHub 已推送。
+- 文档发布状态修正：README 的“未发布的开发版”改为“首个公开版本”并补仓库链接；VERIFICATION 标题去掉“未发布”。安装包/源码包与 GitHub 已同步。

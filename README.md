@@ -1,6 +1,6 @@
 # MOSSBRIDGE 0.0.1 for DeepSeek Harness
 
-当前为未发布的开发版。发布前的修改、修复和本地打包均保持 `0.0.1`。
+首个公开版本，版本号 `0.0.1`。公开仓库：[Seventy73-oss/dsh-mossbridge](https://github.com/Seventy73-oss/dsh-mossbridge)。
 
 独立模型插件，Provider ID 为 `mossbridge`。不需要订阅中心，不读取 `relayone` 的密钥或配置，也不改变默认模型。面向 DSH Desktop / Web 0.3.0-rc.5；使用宿主自带 React、凭据、附件、工具与存储服务，无额外运行依赖。
 
