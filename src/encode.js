@@ -604,6 +604,20 @@ function responsesTools(options) {
   }))
 }
 
+// Some Responses-compatible gateways attach their own `synthetic` marker to
+// replayed history items. It is transport metadata, not part of OpenAI's
+// Responses input schema, so forwarding it makes the next turn fail with
+// "Unknown parameter: input[n].synthetic".
+function stripSyntheticMarkers(value) {
+  if (Array.isArray(value)) {
+    value.forEach(stripSyntheticMarkers)
+  } else if (isRecord(value)) {
+    delete value.synthetic
+    Object.values(value).forEach(stripSyntheticMarkers)
+  }
+  return value
+}
+
 function encodeResponses(options) {
   const messages = options.messages ?? []
   const leadingEnd = leadingInstructionEnd(messages)
@@ -631,7 +645,7 @@ function encodeResponses(options) {
     }
   }
   const tools = responsesTools(options)
-  const body = { model: options.model, input, stream: true }
+  const body = { model: options.model, input: stripSyntheticMarkers(input), stream: true }
   if (instructions !== '') body.instructions = instructions
   if (tools.length > 0) {
     body.tools = tools

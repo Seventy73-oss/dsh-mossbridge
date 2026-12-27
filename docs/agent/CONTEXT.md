@@ -19,6 +19,7 @@
 - 2026-12-27 用户明确：优化范围是插件对 MOSSBRIDGE API 的调用，不是底层 HTTP/TLS 连接池。周期后台刷新只调用目录与价格，额度和状态留给首次/手动刷新。
 - 2026-12-27 经真实 A/B 后用户批准更新上述范围：直连线路启用宿主 undici 的长连接池（keepAliveTimeout 5 分钟/最长 10 分钟/16 连接），代理环境、代理路由、FormData/复杂请求体、宿主模块不可用一律回退原生 fetch；不能为长连接绕过代理。
 - 2026-12-27 用户升级到 DSH 0.4.0-rc.1 后要求适配。当前插件版本为 0.0.1，`engines.dsh` 同时支持 `^0.3.0-rc.5 || ^0.4.0-rc.1`；不要升级到 0.4 alpha（低于 rc.1）。
+- 2026-12-27 OpenAI Responses 回放项可能带网关私有 `synthetic` 标记，官方 API 会报 `Unknown parameter: input[n].synthetic`；插件在 Responses input 中递归剔除它，其他协议不受影响。
 
 ## 规划前已核实的事实
 

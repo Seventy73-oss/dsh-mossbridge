@@ -479,6 +479,52 @@ test('responses encodes instructions, native replay items, flat tools and image-
   }])
 })
 
+test('responses replay strips gateway-only synthetic markers without dropping real replay content', () => {
+  const outputItems = [
+    {
+      type: 'reasoning',
+      id: 'rs_1',
+      summary: [{ type: 'summary_text', text: 'thought', synthetic: true }],
+      encrypted_content: 'encrypted-blob',
+      synthetic: true,
+    },
+    {
+      type: 'function_call',
+      id: 'fc_1',
+      call_id: 'call_a',
+      name: 'alpha',
+      arguments: '{"x":1}',
+      synthetic: true,
+      nested: { keep: true, synthetic: true },
+    },
+  ]
+  const options = deepFreeze({
+    model: 'gpt-test',
+    messages: [
+      { role: 'user', content: [{ type: 'text', text: 'First' }] },
+      {
+        role: 'assistant',
+        content: [{ type: 'text', text: 'ignored' }],
+        source: {
+          kind: 'model', provider: 'mossbridge', model: 'gpt-test',
+          replayState: { protocol: 'responses', outputItems, response: { protocol: 'responses', outputItems } },
+        },
+      },
+      { role: 'user', content: [{ type: 'text', text: 'Next' }] },
+    ],
+  })
+  const { body } = encodeRequest('responses', options)
+  assert.equal(JSON.stringify(body).includes('synthetic'), false)
+  assert.deepEqual(body.input[1], {
+    type: 'reasoning', id: 'rs_1', summary: [{ type: 'summary_text', text: 'thought' }],
+    encrypted_content: 'encrypted-blob',
+  })
+  assert.deepEqual(body.input[2], {
+    type: 'function_call', id: 'fc_1', call_id: 'call_a', name: 'alpha', arguments: '{"x":1}',
+    nested: { keep: true },
+  })
+})
+
 test('gemini encodes systemInstruction, inlineData, thoughtSignature replay and sanitized declarations', () => {
   const rawParts = [
     { text: 'internal thought', thought: true, thoughtSignature: 'think-sig' },

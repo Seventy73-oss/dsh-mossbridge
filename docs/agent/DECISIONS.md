@@ -31,3 +31,4 @@
 - 2026-12-27 用户问自建 HTTP/TLS 连接能优化多少，要求实测两种方式后再选。真实 A/B 显示直连长池明显更好（含思考首增量均值省 433.6ms，关闭思考可见首字省 603.5ms；长池 0 新建连接，默认池每次新建）。用户批准按“直连启用长池、代理时回退”接入：通过 DSH 安装的宿主 `undici` 建 Agent（空闲 5/10 分钟、16 连接），`undici.fetch` 只用于字符串 URL + 简单 body；代理环境/路由、FormData/复杂 body、加载失败均回退原生 fetch，插件卸载销毁池。
 - 2026-12-27 用户指出公开上传后 README 与 VERIFICATION 仍称“未发布”。README 改为“首个公开版本”并补公开仓库链接，VERIFICATION 标题去掉“未发布”；历史 PROGRESS/DECISIONS 条目保留为当时状态记录。
 - 2026-12-27 用户升级 DSH 后要求适配。运行版本从 0.3.0-rc.5 变为 0.4.0-rc.1，旧 `engines.dsh: ^0.3.0-rc.5` 被拒。对照安装包内 0.4 alpha 升级指南确认触达面未改动（LLM 类型声明仅 TS；事件仍为两参数；未用 timer/agents.create/workspace 等）。范围改为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，保留旧版支持；用 0.4 宿主测试与真实 Cordis/LlmRuntime 冒烟验证后重新启用 bundle。
+- 2026-12-27 用户遇到 `Unknown parameter: 'input[5].synthetic'`。源码与 DSH 0.4 LLM 类型中没有该字段；Responses 兼容网关/回放项可能携带该私有标记，回放给官方 Responses API 会被拒。`encodeResponses` 在发送前递归剔除 `input` 中的 `synthetic`，保留其它回放内容；不修改其他协议。
