@@ -20,6 +20,7 @@
 - 2026-12-27 经真实 A/B 后用户批准更新上述范围：直连线路启用宿主 undici 的长连接池（keepAliveTimeout 5 分钟/最长 10 分钟/16 连接），代理环境、代理路由、FormData/复杂请求体、宿主模块不可用一律回退原生 fetch；不能为长连接绕过代理。
 - 2026-12-27 用户升级到 DSH 0.4.0-rc.1 后要求适配。当前插件版本为 0.0.1，`engines.dsh` 同时支持 `^0.3.0-rc.5 || ^0.4.0-rc.1`；不要升级到 0.4 alpha（低于 rc.1）。
 - 2026-12-27 OpenAI Responses 回放项可能带网关私有 `synthetic` 标记，官方 API 会报 `Unknown parameter: input[n].synthetic`；插件在 Responses input 中递归剔除它，其他协议不受影响。
+- 较新 Claude 型号（Opus/Sonnet 4.6+、Haiku/Fable 5+）使用 adaptive thinking，必须发 `thinking.type=adaptive` + `output_config.effort`；不支持 `budget_tokens` 或 `thinking.type=disabled`，关闭档位应省略 thinking。
 
 ## 规划前已核实的事实
 

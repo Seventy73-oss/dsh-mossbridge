@@ -765,7 +765,37 @@ function anthropicTools(options) {
   }))
 }
 
+// Newer Claude generations use adaptive thinking and reject either
+// thinking.budget_tokens or thinking.type=disabled. Keep older budget-based
+// models on their existing wire format.
+function isAdaptiveAnthropicModel(model) {
+  const id = typeof model === 'string'
+    ? model.replace(/\s*\([\d.]+x\)$/i, '').trim().toLowerCase().split('/').at(-1)
+    : ''
+  const match = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:[-.](\d+))?/.exec(id)
+  if (match === null) return false
+  const major = Number(match[2])
+  const minor = Number(match[3] ?? 0)
+  if (match[1] === 'haiku' || match[1] === 'fable') return major >= 5
+  return major > 4 || (major === 4 && minor >= 6)
+}
+
 function anthropicThinking(options, effort) {
+  const adaptive = isAdaptiveAnthropicModel(options.model)
+  if (adaptive) {
+    const maxTokens = options.maxTokens ?? DEFAULT_ANTHROPIC_MAX_TOKENS
+    if (effort === undefined || effort === 'none') {
+      return { maxTokens, thinking: undefined, outputConfig: undefined, adaptive }
+    }
+    // Minimal is not an adaptive effort level; use the nearest supported one.
+    const adaptiveEffort = effort === 'minimal' ? 'low' : effort
+    return {
+      maxTokens,
+      thinking: { type: 'adaptive', display: 'summarized' },
+      outputConfig: { effort: adaptiveEffort },
+      adaptive,
+    }
+  }
   let maxTokens = options.maxTokens ?? DEFAULT_ANTHROPIC_MAX_TOKENS
   let thinking
   if (effort !== undefined) {
@@ -786,7 +816,7 @@ function anthropicThinking(options, effort) {
       thinking = { type: 'enabled', budget_tokens: budget }
     }
   }
-  return { maxTokens, thinking }
+  return { maxTokens, thinking, adaptive }
 }
 
 function encodeAnthropic(options) {
@@ -822,7 +852,7 @@ function encodeAnthropic(options) {
   }
   const tools = anthropicTools(options)
   const effort = requestedEffort('anthropic', options)
-  const { maxTokens, thinking } = anthropicThinking(options, effort)
+  const { maxTokens, thinking, outputConfig, adaptive } = anthropicThinking(options, effort)
   const cacheKey = typeof options.anthropicCacheKey === 'string' && options.anthropicCacheKey !== '' ? options.anthropicCacheKey : ''
   const body = { model: options.model, max_tokens: maxTokens, stream: true, messages }
   if (system !== '') body.system = cacheKey ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system
@@ -847,9 +877,10 @@ function encodeAnthropic(options) {
     }
     body.metadata = { user_id: cacheKey }
   }
-  if (options.temperature !== undefined && thinking?.type !== 'enabled') body.temperature = options.temperature
+  if (options.temperature !== undefined && !adaptive && thinking?.type !== 'enabled') body.temperature = options.temperature
   if (options.stop !== undefined && options.stop.length > 0) body.stop_sequences = options.stop
   if (thinking !== undefined) body.thinking = thinking
+  if (outputConfig !== undefined) body.output_config = outputConfig
   return { path: '/v1/messages', body }
 }
 
