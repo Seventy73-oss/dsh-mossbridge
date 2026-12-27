@@ -127,7 +127,7 @@ window.__ModuleLoader__.load({
         --wash:color-mix(in srgb,var(--ink) 3.5%,var(--paper));--tint:color-mix(in srgb,var(--accent) 9%,var(--paper));--hover:color-mix(in srgb,var(--ink) 5%,transparent);
         --brand-ribbon:linear-gradient(90deg,#86efac 0%,#14b8a6 26%,#60a5fa 64%,#7c3aed 100%);
         --soft-shadow:0 1px 2px rgba(0,0,0,.05),0 20px 42px -34px rgba(0,0,0,.26);
-        container:msb / inline-size;max-width:880px;min-width:0;margin-inline:auto;padding:2px 0 30px;color:var(--ink);font:inherit;font-size:14px;line-height:1.5;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+        container:msb / inline-size;width:100%;max-width:880px;min-width:0;margin-inline:auto;padding:2px 0 30px;color:var(--ink);font:inherit;font-size:14px;line-height:1.5;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
       .msb *,.msb *::before,.msb *::after{box-sizing:border-box}
       .msb :where(h2,h3,h4,p,form,fieldset,button,input,select){margin:0}
       .msb :where(h2,h3,h4,strong){color:inherit;font-weight:600;line-height:1.4}
