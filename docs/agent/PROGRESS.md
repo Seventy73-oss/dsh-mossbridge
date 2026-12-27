@@ -37,3 +37,4 @@
 - DSH 0.4.0-rc.1 适配：旧 `engines.dsh` 被拒；核对 alpha.1～alpha.3 升级指南后更新为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，README 目标版本更新。0.4 宿主下 67 项测试、Cordis 存储重载、LlmRuntime 真实流式冒烟通过；bundle 重新启用 applied，Host 生成工具与 Client 设置入口已 active。安装包/源码包与 GitHub 已同步。
 - Responses `synthetic` 400 修复：回放 Responses input 时递归移除网关私有 `synthetic` 字段，保留消息/推理/工具调用内容；新增回归后 68 项测试通过，DSH 重载 applied，安装包/源码包与 GitHub 已同步。
 - 真实多模型回归：GPT-6.1-terra、Claude-haiku-5-5、Gemini-4-neon 各两轮真实请求，全部 HTTP 200/stop 并回答“收到”；GPT 第二轮对回放项主动注入 `synthetic:true` 仍成功。验证记录/源码包/GitHub 已同步。
+- DSH 0.4 工具适配核对：0.4 `ToolDefinition`/`ToolSchema`/fs/workingDirectory 与生成工具兼容；真实 `LlmRuntime` 会把 `deferLoading` 与 `tool-addition` 折叠为完整工具表；三家真实模型均完成工具调用→结果回传→最终回答，未改代码。验证记录、源码包与 GitHub 已同步。
