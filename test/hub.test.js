@@ -287,6 +287,7 @@ test('a stale catalog is refreshed in the background; connection and list return
   assert.deepEqual(initial, ['plain', 'claude-sonnet-5'])
 
   holdDirectory = true
+  const beforeRefresh = f.calls.length
   clock.now += 300001
   const started = Date.now()
   const connection = await hub.connection()
@@ -296,8 +297,21 @@ test('a stale catalog is refreshed in the background; connection and list return
   assert.deepEqual((await hub.list()).map(model => model.id), initial)
   assert.ok(Date.now() - started < 100, 'stale list must not wait for the directory refresh')
   assert.equal(heldDirectoryCalls, 1)
+  const backgroundPaths = f.calls.slice(beforeRefresh).map(([url]) => new URL(url).pathname)
+  assert.ok(backgroundPaths.includes('/v1/models'))
+  assert.ok(backgroundPaths.includes('/api/pricing'))
+  assert.equal(backgroundPaths.includes('/api/usage/token/'), false)
+  assert.equal(backgroundPaths.includes('/api/status'), false)
 
   directoryStarted()
   await waitFor(async () => (await hub.list()).some(model => model.id === 'fresh-model'))
+  const afterBackground = await hub.action({ action: 'status' })
+  assert.equal(afterBackground.quota.available, 100)
+  holdDirectory = false
+  const refreshed = await hub.action({ action: 'refresh' })
+  assert.deepEqual(refreshed.models.map(model => model.id), ['plain', 'claude-sonnet-5'])
+  assert.equal(refreshed.quota.available, 100)
+  assert.ok(f.calls.slice(beforeRefresh).some(([url]) => new URL(url).pathname === '/api/usage/token/'))
+  assert.ok(f.calls.slice(beforeRefresh).some(([url]) => new URL(url).pathname === '/api/status'))
   await f.close()
 })

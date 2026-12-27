@@ -16,6 +16,7 @@
 - 2026-12-27 用户确认会话缓存采用最小方案：插件把 DSH `sessionId` 哈希后作为 `X-Session-Id` 头发送，让 MOSSBRIDGE 网关按其渠道亲和/缓存优先规则工作；不发原始 ID、不改请求体，不自己选择或锁定上游渠道。
 - 2026-12-27 用户要求把缓存优化扩展到所有主要协议：OpenAI 家族 Chat/Responses 允许发送 `prompt_cache_key`；Anthropic 家族 Messages 允许发送显式 ephemeral `cache_control` 与 `metadata.user_id`；Gemini 仍只发送通用会话头，避免不支持字段。不发原始 sessionId；无 sessionId 不发缓存提示。连接沿用 DSH 全局 fetch/代理和连接池，刷新四项并发。
 - 2026-12-27 用户要求继续优化连接 MOSSBRIDGE 服务器的首字与速度。已有目录过期时先返回、后台刷新；流式请求要求 `Accept-Encoding: identity`。不替换 DSH 全局 fetch/代理/连接池，不设置可能绕过代理的 http.Agent；当前保存的 origin 是 `https://mossbridge.top`，本机三轮 `/api/status` 首字节约 0.57–0.62s（api.z1rry CF 约 0.73–0.78s）。
+- 2026-12-27 用户明确：优化范围是插件对 MOSSBRIDGE API 的调用，不是底层 HTTP/TLS 连接池。周期后台刷新只调用目录与价格，额度和状态留给首次/手动刷新。
 
 ## 规划前已核实的事实
 

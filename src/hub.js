@@ -15,7 +15,7 @@ function quotaOf(usage, status) {
     unit: perUnit > 0 ? perUnit : null, expires: num(u.expires_at) > 0 ? u.expires_at * 1000 : null }
 }
 
-async function load(origin, key, fetchFn, signal) {
+async function load(origin, key, fetchFn, signal, { auxiliary = true } = {}) {
   if (!origins.includes(origin)) throw new Error('请选择内置的接入地址。')
   const start = Date.now()
   async function get(path, auth = false) {
@@ -34,7 +34,8 @@ async function load(origin, key, fetchFn, signal) {
   // pricing and quota. fetch keeps the connections reusable.
   const directoryRequest = get('/v1/models', true)
   const optionalRequests = [
-    get('/api/pricing').catch(() => null), get('/api/usage/token/', true).catch(() => null), get('/api/status').catch(() => null),
+    get('/api/pricing').catch(() => null),
+    ...(auxiliary ? [get('/api/usage/token/', true).catch(() => null), get('/api/status').catch(() => null)] : []),
   ]
   try { directory = await directoryRequest } catch (e) {
     throw new Error(`无法读取模型，请检查线路与 API Key。${/^HTTP \d{3}$/.test(e.message) ? e.message : ''}`)
@@ -114,20 +115,21 @@ export async function createHub(ctx, formats, fetchFn = fetch, now = () => Date.
     await unit.setGlobal(next)
     config = next
   }
-  async function refresh() {
+  async function refresh({ auxiliary = true } = {}) {
     const generation = ++loadGeneration
     lastAttempt = now()
     lastError = ''
     const origin = config.origin
     const active = config.active
+    const previousQuota = live?.quota ?? null
     try {
       if (!active) {
         if (generation !== loadGeneration) return
         live = null
       } else {
-        const result = await load(origin, await readKey(active), fetchFn, abort.signal)
+        const result = await load(origin, await readKey(active), fetchFn, abort.signal, { auxiliary })
         if (generation !== loadGeneration || origin !== config.origin || active !== config.active) return
-        live = result
+        live = auxiliary ? result : { ...result, quota: previousQuota }
       }
     } catch (error) {
       if (abort.signal.aborted || generation !== loadGeneration || origin !== config.origin || active !== config.active) return
@@ -141,7 +143,7 @@ export async function createHub(ctx, formats, fetchFn = fetch, now = () => Date.
   }
   function refreshInBackground() {
     if (background || !live) return
-    const task = refresh().catch(() => {}).finally(() => { if (background === task) background = null })
+    const task = refresh({ auxiliary: false }).catch(() => {}).finally(() => { if (background === task) background = null })
     background = task
   }
   async function update(input) {
