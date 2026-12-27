@@ -36,3 +36,4 @@
 - 文档发布状态修正：README 的“未发布的开发版”改为“首个公开版本”并补仓库链接；VERIFICATION 标题去掉“未发布”。安装包/源码包与 GitHub 已同步。
 - DSH 0.4.0-rc.1 适配：旧 `engines.dsh` 被拒；核对 alpha.1～alpha.3 升级指南后更新为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，README 目标版本更新。0.4 宿主下 67 项测试、Cordis 存储重载、LlmRuntime 真实流式冒烟通过；bundle 重新启用 applied，Host 生成工具与 Client 设置入口已 active。安装包/源码包与 GitHub 已同步。
 - Responses `synthetic` 400 修复：回放 Responses input 时递归移除网关私有 `synthetic` 字段，保留消息/推理/工具调用内容；新增回归后 68 项测试通过，DSH 重载 applied，安装包/源码包与 GitHub 已同步。
+- 真实多模型回归：GPT-6.1-terra、Claude-haiku-5-5、Gemini-4-neon 各两轮真实请求，全部 HTTP 200/stop 并回答“收到”；GPT 第二轮对回放项主动注入 `synthetic:true` 仍成功。验证记录/源码包/GitHub 已同步。
