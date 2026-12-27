@@ -37,7 +37,10 @@ function requestHeaders(protocol, key, session) {
 }
 function httpFailure(status, protocol) {
   const code = ({ 401: 'AUTH', 403: 'AUTH', 429: 'RATE_LIMIT' })[status] ?? `HTTP_${status}`
-  const hint = code === 'AUTH' ? '请核对密钥及模型权限。' : status === 429 ? '已限流，请稍后重试。' : '请检查此模型的协议、输入格式及线路。'
+  const hint = code === 'AUTH' ? '请核对密钥及模型权限。'
+    : status === 429 ? '已限流，请稍后重试。'
+      : status >= 500 ? 'MOSSBRIDGE 网关或上游服务暂时异常，请稍后重试；当前 Key 与线路不会被自动停用。'
+        : '请检查此模型的协议、输入格式及线路。'
   return { type: 'finish', reason: { kind: 'error', failure: { status, code, message: `MOSSBRIDGE ${names[protocol]} · HTTP ${status}。${hint}` } } }
 }
 

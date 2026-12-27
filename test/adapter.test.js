@@ -39,6 +39,17 @@ test('auto only retries an unsupported endpoint, not auth or rate failures', asy
     assert.equal(calls.length, status === 404 ? 2 : 1)
   }
 })
+test('gateway 5xx errors are reported as an upstream retryable condition', async () => {
+  const { adapter, options } = fixture('responses', async () => new Response('', { status: 502 }))
+  const chunks = await Array.fromAsync(adapter.stream(options))
+  const failure = chunks.at(-1).reason.failure
+  assert.equal(chunks.at(-1).reason.kind, 'error')
+  assert.equal(failure.status, 502)
+  assert.equal(failure.code, 'HTTP_502')
+  assert.match(failure.message, /网关或上游服务暂时异常/)
+  assert.match(failure.message, /请稍后重试/)
+  assert.doesNotMatch(failure.message, /请检查此模型的协议、输入格式及线路/)
+})
 test('session id is sent as a stable opaque header across every protocol and auto fallback, with native keys only on matching routes', async () => {
   const sessionId = 'raw-dsh-session-private-123'
   let fingerprint = ''
