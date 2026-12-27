@@ -40,3 +40,4 @@
 - DSH 0.4 工具适配核对：0.4 `ToolDefinition`/`ToolSchema`/fs/workingDirectory 与生成工具兼容；真实 `LlmRuntime` 会把 `deferLoading` 与 `tool-addition` 折叠为完整工具表；三家真实模型均完成工具调用→结果回传→最终回答，未改代码。验证记录、源码包与 GitHub 已同步。
 - gpt-6.3-astra 完整工具表真实测试：仅测 `gpt-6.3-astra (0.08x)`、Responses、high；103 个真实宿主工具下正确调用内置 `read` 并在真实 package.json 结果后回答 `0.0.1`；正确调用自定义 `mossbridge_generate_image`，测试桩结果后正常收尾。四轮均 HTTP 200，未改代码。中途一次 400 是测试脚本漏传 replayState，补齐后通过。验证记录、源码包与 GitHub 已同步。
 - DeepSeek 完整工具表真实测试：`deepseek-flash (0.4x)`、Chat、high；同样 103 个真实工具，内置 `read` 与自定义 `mossbridge_generate_image` 均正确调用并在结果回传后正常收尾，四轮 HTTP 200；自定义生图仍为测试桩，未产生付费生成。验证记录/源码包/GitHub 已同步。
+- DeepSeek 0.12x/0.18x 补测：`deepseek-flash` 与 `deepseek-v4.1-flash-1214` 各 0.12x/0.18x 共 4 个条目，Chat/high、103 个真实工具下各 4 轮全部 HTTP 200；`read` 回传真实文件后均答 `0.0.1`，自定义生图调用经测试桩结果后均正常收尾。未实际生成图片；验证记录/源码包/GitHub 已同步。
