@@ -30,3 +30,4 @@
 - 2026-12-27 用户纠正范围：要优化的是插件对 MOSSBRIDGE API 的调用，不是自建 HTTP/TLS 连接池。决定周期后台刷新只调用对话必需的 `/v1/models` 与 `/api/pricing`，不再调用 `/api/usage/token/`、`/api/status`，保留上次额度；首次加载/添加 Key/显式刷新仍取全部四项。不做底层 transport/Agent 改动。
 - 2026-12-27 用户问自建 HTTP/TLS 连接能优化多少，要求实测两种方式后再选。真实 A/B 显示直连长池明显更好（含思考首增量均值省 433.6ms，关闭思考可见首字省 603.5ms；长池 0 新建连接，默认池每次新建）。用户批准按“直连启用长池、代理时回退”接入：通过 DSH 安装的宿主 `undici` 建 Agent（空闲 5/10 分钟、16 连接），`undici.fetch` 只用于字符串 URL + 简单 body；代理环境/路由、FormData/复杂 body、加载失败均回退原生 fetch，插件卸载销毁池。
 - 2026-12-27 用户指出公开上传后 README 与 VERIFICATION 仍称“未发布”。README 改为“首个公开版本”并补公开仓库链接，VERIFICATION 标题去掉“未发布”；历史 PROGRESS/DECISIONS 条目保留为当时状态记录。
+- 2026-12-27 用户升级 DSH 后要求适配。运行版本从 0.3.0-rc.5 变为 0.4.0-rc.1，旧 `engines.dsh: ^0.3.0-rc.5` 被拒。对照安装包内 0.4 alpha 升级指南确认触达面未改动（LLM 类型声明仅 TS；事件仍为两参数；未用 timer/agents.create/workspace 等）。范围改为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，保留旧版支持；用 0.4 宿主测试与真实 Cordis/LlmRuntime 冒烟验证后重新启用 bundle。

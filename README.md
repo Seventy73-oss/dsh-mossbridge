@@ -2,7 +2,7 @@
 
 首个公开版本，版本号 `0.0.1`。公开仓库：[Seventy73-oss/dsh-mossbridge](https://github.com/Seventy73-oss/dsh-mossbridge)。
 
-独立模型插件，Provider ID 为 `mossbridge`。不需要订阅中心，不读取 `relayone` 的密钥或配置，也不改变默认模型。面向 DSH Desktop / Web 0.3.0-rc.5；使用宿主自带 React、凭据、附件、工具与存储服务，无额外运行依赖。
+独立模型插件，Provider ID 为 `mossbridge`。不需要订阅中心，不读取 `relayone` 的密钥或配置，也不改变默认模型。面向 DSH Desktop / Web 0.4.0-rc.1（同时支持 0.3.0-rc.5）；使用宿主自带 React、凭据、附件、工具与存储服务，无额外运行依赖。
 
 界面延续 MOSSBRIDGE 最新站点的黑白中性色、品牌蓝强调、16px 圆角卡片和紧字距标题；概览把品牌头部、导航和额度合并成一张以本地 CSS 星点和深蓝品牌渐变成景的面板，配置区改用无外框清单，底部只保留一个带官方标志、渐变底和圆形跳转按钮的官网入口模块，不加载站点图片。所有功能与图标继续在插件内本地运行。
 
