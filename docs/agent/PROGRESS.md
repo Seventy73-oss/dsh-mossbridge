@@ -45,3 +45,4 @@
 - 插件详情页 CSS 修复：`.msb` 增加 `width:100%`，解决 DSH 详情页 `.detailSection` 纵向 flex 中 `inline-size` 容器宽度塌缩；本地 Edge 无头布局复现修复前 0px → 修复后 720px（普通设置 720px、宽屏 880px 封顶），新增回归测试，69 项测试通过，DSH 重载 applied，安装包/源码包与 GitHub 已同步。
 - MOSSBRIDGE Responses 502 排查：定位到 `gpt-6.3-astra (0.06x)` 在工具结果后的单次 502；站点与目录正常，当前 0.08x 简单/工具两轮实测 HTTP 200，依据目录变化判断为上游/旧倍率线路临时失败。5xx 提示改为网关或上游暂时异常、稍后重试；新增测试，70 项测试通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。
 - Claude adaptive thinking 修复：`claude-sonnet-5-6` 的 `thinking.budget_tokens` 400 已解决；新 Claude 使用 adaptive + output_config.effort，none 省略 thinking，旧型号保留预算式；真实复测 sonnet-5-6 high/none/工具续答和 haiku-5-5 high 均 200，71 项测试通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。
+- 图片识图修复：用户澄清是识图不是生图；撤回把生图模型标成图片输入的误改。发现 DSH 可将图片以 `file` 块传入，而插件附件类型表缺少 `.png/.jpg/.jpeg/.webp/.gif` 且无图片文件头校验，会退化成路径文字；补齐后真实 DSH `LlmRuntime` 用 PNG file 块测试，gpt-6.3-astra high、claude-haiku-5-5 high、deepseek-flash none 均正确回答“红色”；另验证 image 块路径三家也正常。72 项测试通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。

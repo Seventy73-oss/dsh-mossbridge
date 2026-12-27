@@ -36,3 +36,35 @@ test('offloaded images do not reopen image storage', async () => {
   const messages = await bridge.prepare({ messages: [{ role: 'user', content: [{ type: 'image', offloaded: true, attachment: {} }] }] }, ['image'], {})
   assert.equal(messages[0].content[0].type, 'text')
 })
+
+test('image files arriving as file blocks are sent as image bytes after DSH projection', async () => {
+  const cases = [
+    ['photo.png', Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'), 'image/png'],
+    ['photo.jpg', Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]), 'image/jpeg'],
+    ['photo.webp', Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(4)]), 'image/webp'],
+    ['photo.gif', Buffer.from('GIF89a0000'), 'image/gif'],
+  ]
+  for (const [name, bytes, mediaType] of cases) {
+    const bridge = createMediaBridge({
+      async *readFileStream(ref) {
+        assert.equal(ref.name, name)
+        yield bytes
+      },
+    })
+    const attachment = { attachmentId: 'image-file', name, bytes: bytes.length }
+    const original = {
+      provider: 'mossbridge',
+      messages: [{ id: 'u', role: 'user', content: [{ type: 'text', text: '看图片' }, { type: 'file', attachment }] }],
+    }
+    const projected = {
+      ...original,
+      messages: [{ id: 'u', role: 'user', content: [{ type: 'text', text: '看图片' }, { type: 'text', text: 'file path' }] }],
+    }
+    async function* dispatch() {
+      const messages = await bridge.prepare(projected, ['image'], { image: [mediaType] })
+      yield messages[0]
+    }
+    const [message] = await Array.fromAsync(bridge.capture(original, dispatch))
+    assert.deepEqual(message.content[1], { type: 'image', mediaType, data: bytes.toString('base64') })
+  }
+})

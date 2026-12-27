@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { extname } from 'node:path'
 
 const types = {
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
   '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.flac': 'audio/flac', '.aac': 'audio/aac',
   '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.mp4': 'video/mp4',
   '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mpeg': 'video/mpeg',
@@ -13,6 +14,10 @@ const kindName = { image: '图片', audio: '音频', video: '视频' }
 function matches(bytes, mime) {
   const header = bytes.toString('latin1', 0, 12)
   switch (mime) {
+    case 'image/png': return bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+    case 'image/jpeg': return bytes[0] === 0xff && bytes[1] === 0xd8
+    case 'image/webp': return header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP'
+    case 'image/gif': return header.startsWith('GIF8')
     case 'audio/wav': return header.startsWith('RIFF') && header.endsWith('WAVE')
     case 'audio/mpeg': return header.startsWith('ID3') || bytes[0] === 255 && (bytes[1] & 224) === 224
     case 'audio/flac': return header.startsWith('fLaC')
