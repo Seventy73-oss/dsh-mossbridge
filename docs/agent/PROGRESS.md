@@ -47,3 +47,4 @@
 - Claude adaptive thinking 修复：`claude-sonnet-5-6` 的 `thinking.budget_tokens` 400 已解决；新 Claude 使用 adaptive + output_config.effort，none 省略 thinking，旧型号保留预算式；真实复测 sonnet-5-6 high/none/工具续答和 haiku-5-5 high 均 200，71 项测试通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。
 - 图片识图修复：用户澄清是识图不是生图；撤回把生图模型标成图片输入的误改。发现 DSH 可将图片以 `file` 块传入，而插件附件类型表缺少 `.png/.jpg/.jpeg/.webp/.gif` 且无图片文件头校验，会退化成路径文字；补齐后真实 DSH `LlmRuntime` 用 PNG file 块测试，gpt-6.3-astra high、claude-haiku-5-5 high、deepseek-flash none 均正确回答“红色”；另验证 image 块路径三家也正常。72 项测试通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。
 - HTTP 503 自动重试修复：根因是 5xx 被映射成 `HTTP_503` 且适配器重试策略 `maxRetries:0`、`retryableCodes:[]`，DSH `llm-retry` 不执行重试。现 5xx → `SERVER`，仅 `SERVER` 可重试、最多 2 次、1s 起 5s 上限、抖动 0.1；真实 DSH `LlmRuntime` 注册读取策略正确，适配器 15 项、全套 73 项通过。DSH 重载 applied，安装包/源码包与 GitHub 已同步。
+- 2026-12-30 用户要求把 503 自动重试次数从 2 次改为 3 次：`providerRetryPolicy.maxRetries=3`，测试同步更新，73 项通过。为避免打断活跃会话未强制重载；安装包/源码包与 GitHub 已同步，重载后生效。

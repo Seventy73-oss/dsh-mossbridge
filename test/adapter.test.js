@@ -54,7 +54,7 @@ test('provider retry policy retries only transient server failures with bounded 
   const { adapter } = fixture('responses', async () => new Response('', { status: 503 }))
   const policy = adapter.providerRetryPolicy('mossbridge')
   assert.equal(policy.mode, 'normal')
-  assert.equal(policy.maxRetries, 2)
+  assert.equal(policy.maxRetries, 3)
   assert.deepEqual(policy.retryableCodes, ['SERVER'])
   assert.equal(policy.initialDelayMs, 1000)
   assert.equal(policy.maxDelayMs, 5000)

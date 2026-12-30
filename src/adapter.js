@@ -96,7 +96,7 @@ export function createAdapter(ctx, hub, fetchFn = fetch) {
     providerInfo: () => ({ id: provider, name: 'MOSSBRIDGE' }),
     // Retry only transient gateway failures (HTTP 5xx -> SERVER). Authentication,
     // rate-limit and request-shape errors stay non-retried.
-    providerRetryPolicy: () => ({ mode: 'normal', maxRetries: 2, retryableCodes: ['SERVER'], initialDelayMs: 1000, maxDelayMs: 5000, jitterRatio: 0.1 }),
+    providerRetryPolicy: () => ({ mode: 'normal', maxRetries: 3, retryableCodes: ['SERVER'], initialDelayMs: 1000, maxDelayMs: 5000, jitterRatio: 0.1 }),
     imageRequestPricing: () => undefined,
     imageRequestTarget: (_provider, _id, image) => imageTarget(image),
     listModels: async () => (await hub.list()).filter(m => m.enabled && m.kind === 'chat').map(metadata),
