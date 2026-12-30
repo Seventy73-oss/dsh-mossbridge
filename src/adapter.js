@@ -36,7 +36,13 @@ function requestHeaders(protocol, key, session) {
   return headers
 }
 function httpFailure(status, protocol) {
-  const code = ({ 401: 'AUTH', 403: 'AUTH', 429: 'RATE_LIMIT' })[status] ?? `HTTP_${status}`
+  // 5xx is a transient upstream/gateway failure. Use DSH's retryable SERVER
+  // code instead of the generic HTTP_<status> code so the host retry executor
+  // can apply its bounded backoff policy.
+  const code = status === 401 || status === 403 ? 'AUTH'
+    : status === 429 ? 'RATE_LIMIT'
+      : status >= 500 ? 'SERVER'
+        : `HTTP_${status}`
   const hint = code === 'AUTH' ? '请核对密钥及模型权限。'
     : status === 429 ? '已限流，请稍后重试。'
       : status >= 500 ? 'MOSSBRIDGE 网关或上游服务暂时异常，请稍后重试；当前 Key 与线路不会被自动停用。'
@@ -88,7 +94,9 @@ export function createAdapter(ctx, hub, fetchFn = fetch) {
   }
   return {
     providerInfo: () => ({ id: provider, name: 'MOSSBRIDGE' }),
-    providerRetryPolicy: () => ({ mode: 'normal', maxRetries: 0, retryableCodes: [], initialDelayMs: 1000, maxDelayMs: 1000, jitterRatio: 0 }),
+    // Retry only transient gateway failures (HTTP 5xx -> SERVER). Authentication,
+    // rate-limit and request-shape errors stay non-retried.
+    providerRetryPolicy: () => ({ mode: 'normal', maxRetries: 2, retryableCodes: ['SERVER'], initialDelayMs: 1000, maxDelayMs: 5000, jitterRatio: 0.1 }),
     imageRequestPricing: () => undefined,
     imageRequestTarget: (_provider, _id, image) => imageTarget(image),
     listModels: async () => (await hub.list()).filter(m => m.enabled && m.kind === 'chat').map(metadata),

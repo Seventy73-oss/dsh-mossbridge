@@ -45,10 +45,20 @@ test('gateway 5xx errors are reported as an upstream retryable condition', async
   const failure = chunks.at(-1).reason.failure
   assert.equal(chunks.at(-1).reason.kind, 'error')
   assert.equal(failure.status, 502)
-  assert.equal(failure.code, 'HTTP_502')
+  assert.equal(failure.code, 'SERVER')
   assert.match(failure.message, /网关或上游服务暂时异常/)
   assert.match(failure.message, /请稍后重试/)
   assert.doesNotMatch(failure.message, /请检查此模型的协议、输入格式及线路/)
+})
+test('provider retry policy retries only transient server failures with bounded backoff', () => {
+  const { adapter } = fixture('responses', async () => new Response('', { status: 503 }))
+  const policy = adapter.providerRetryPolicy('mossbridge')
+  assert.equal(policy.mode, 'normal')
+  assert.equal(policy.maxRetries, 2)
+  assert.deepEqual(policy.retryableCodes, ['SERVER'])
+  assert.equal(policy.initialDelayMs, 1000)
+  assert.equal(policy.maxDelayMs, 5000)
+  assert.equal(policy.jitterRatio, 0.1)
 })
 test('session id is sent as a stable opaque header across every protocol and auto fallback, with native keys only on matching routes', async () => {
   const sessionId = 'raw-dsh-session-private-123'
